@@ -17,7 +17,7 @@ def get_gemini_client():
     return genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
 MODELS = [
-    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite",
     "gemini-2.5-flash-lite",
 ]
 
