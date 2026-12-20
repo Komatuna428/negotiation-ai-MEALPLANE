@@ -1,6 +1,7 @@
 import streamlit as st
 from google import genai
 import os
+import time
 
 st.set_page_config(
     page_title="値引き交渉AIメアルプラネ",
@@ -15,6 +16,30 @@ st.caption("AIの店員とチャットでリアルな値引き交渉を体験し
 def get_gemini_client():
     return genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
+MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+]
+
+def generate_with_fallback(client, contents, config=None):
+    last_error = None
+    for model in MODELS:
+        for attempt in range(2):
+            try:
+                return client.models.generate_content(
+                    model=model,
+                    contents=contents,
+                    config=config,
+                )
+            except Exception as e:
+                last_error = e
+                msg = str(e)
+                if "503" in msg or "UNAVAILABLE" in msg or "429" in msg:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                raise
+    raise last_error
+    
 try:
     client = get_gemini_client()
 except Exception as e:
@@ -135,10 +160,26 @@ else:
 
         with st.chat_message("model"):
             with st.spinner("店員が考えています..."):
-                try:
-                    response = st.session_state.chat.send_message(user_input)
+
+try:
+                    scenario = scenarios[st.session_state.selected_scenario]
+                    history_contents = [
+                        {
+                            "role": "user" if m["role"] == "user" else "model",
+                            "parts": [{"text": m["content"]}],
+                        }
+                        for m in st.session_state.messages
+                    ]
+                    response = generate_with_fallback(
+                        client,
+                        contents=history_contents,
+                        config={"system_instruction": scenario["instruction"]},
+                    )
                     ai_reply = response.text
                     st.markdown(ai_reply)
                     st.session_state.messages.append({"role": "model", "content": ai_reply})
+                except Exception as e:
+                    st.error(f"エラーが発生しました: {e}")
+                
                 except Exception as e:
                     st.error(f"エラーが発生しました: {e}")
