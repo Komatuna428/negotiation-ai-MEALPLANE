@@ -160,8 +160,7 @@ else:
 
         with st.chat_message("model"):
             with st.spinner("店員が考えています..."):
-
-    try:
+                try:
                     scenario = scenarios[st.session_state.selected_scenario]
                     history_contents = [
                         {
