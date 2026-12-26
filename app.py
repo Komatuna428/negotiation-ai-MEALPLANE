@@ -4,12 +4,12 @@ import os
 import time
 
 st.set_page_config(
-    page_title="値引き交渉AIメアルプラネ",
+    page_title="値引き交渉AI NegoQ",
     page_icon="🛍️",
     layout="centered"
 )
 
-st.title("値引き交渉AI メアルプラネ")
+st.title("値引き交渉AI NegoQ")
 st.caption("AIの店員とチャットでリアルな値引き交渉を体験しよう！")
 
 @st.cache_resource
